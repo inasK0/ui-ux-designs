@@ -1,0 +1,26 @@
+name: Build pictures
+on:
+  push:
+    paths: [build.py, shoot.py, .github/workflows/build.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright pillow
+      - run: playwright install --with-deps chromium
+      - run: python build.py
+      - run: python shoot.py
+      - name: Save the pages and pictures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source screens
+          git diff --cached --quiet || git commit -m "Build pages and pictures"
+          git push
